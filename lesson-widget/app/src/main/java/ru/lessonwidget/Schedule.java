@@ -1,0 +1,11 @@
+package ru.lessonwidget;
+import java.time.*;import java.util.*;
+public final class Schedule {
+ static final ZoneId ZONE=ZoneId.of("Europe/Moscow");
+ static final String[][] SUBJECTS={{"Русский язык","Английский","Биология","Физика","Физкультура","Геометрия","История"},{"Русский язык","Литература","Физика","Алгебра","Физкультура","Вероятность и статистика"},{"Музыка","История","Информатика","География","Английский","Геометрия","Литература"},{"Алгебра","Алгебра","Биология","Физкультура","Русский язык","Английский"},{"ИЗО","География","Труд","Труд","История","Русский язык"},{},{}};
+ static final String[][] LATE={{"09:00","09:40"},{"09:50","10:30"},{"10:45","11:25"},{"11:40","12:20"},{"12:35","13:15"},{"13:30","14:10"},{"14:20","15:00"}},EARLY={{"08:30","09:10"},{"09:20","10:00"},{"10:15","10:55"},{"11:10","11:50"},{"12:05","12:45"},{"13:00","13:40"},{"13:50","14:30"}};
+ static class Lesson {final String name;final ZonedDateTime start,end;Lesson(String n,LocalDate d,String a,String b){name=n;start=d.atTime(LocalTime.parse(a)).atZone(ZONE);end=d.atTime(LocalTime.parse(b)).atZone(ZONE);}}
+ static List<Lesson> day(LocalDate date){int d=date.getDayOfWeek().getValue()-1;boolean late=d==0||d==3;ArrayList<Lesson> l=new ArrayList<>();if(late)l.add(new Lesson("Утреннее занятие",date,"08:30","08:50"));String[][] times=late?LATE:EARLY;for(int i=0;i<SUBJECTS[d].length;i++)l.add(new Lesson(SUBJECTS[d][i],date,times[i][0],times[i][1]));return l;}
+ static class State {final List<Lesson> lessons;final int index;final boolean active;final ZonedDateTime boundary;State(List<Lesson> l,int i,boolean a,ZonedDateTime b){lessons=l;index=i;active=a;boundary=b;}boolean black(){return index<0;}}
+ static State at(ZonedDateTime input){ZonedDateTime now=input.withZoneSameInstant(ZONE);LocalDate date=now.toLocalDate();List<Lesson> list=day(date);for(int i=0;i<list.size();i++){Lesson l=list.get(i);if(now.isBefore(l.start))return new State(list,i==0?-1:i,false,l.start);if(now.isBefore(l.end))return new State(list,i,true,l.end);}do{date=date.plusDays(1);list=day(date);}while(list.isEmpty());return new State(Collections.emptyList(),-1,false,list.get(0).start);}
+}
